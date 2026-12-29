@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ed">
+  <title>Экспериментальный звук — живой инструмент</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="audio.js" defer></script>
+  <script src="visuals.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="instrument">
+    <header class="transport">
+      <h1>Экспериментальный звук</h1>
+      <div class="tempo"><span>Темп</span><button id="slower" aria-label="Уменьшить темп">−</button><input id="tempo" type="number" min="45" max="160" value="96" aria-label="Темп в ударах в минуту"><button id="faster" aria-label="Увеличить темп">+</button></div>
+      <div class="transport-actions"><button id="help" aria-expanded="false" aria-controls="help-panel">Как играть <span>?</span></button><button id="stop">Стоп</button><button id="play" class="primary">Пуск <span>↗</span></button></div>
+    </header>
+
+    <section id="help-panel" class="help-panel" hidden>
+      <p><b>1.</b> Нажми «Пуск». <b>2.</b> Тяни точки в верхнем графике — меняй ноты; уровни в нижнем — громкость шагов. <b>3.</b> Двойной клик включает и выключает шаг. Всё работает во время игры.</p>
+      <p><kbd>Пробел</kbd> пуск / пауза · <kbd>Esc</kbd> стоп · <kbd>R</kbd> новый рисунок · <kbd>1</kbd> / <kbd>2</kbd> голоса. Выбери график клавишей <kbd>Tab</kbd>: <kbd>← →</kbd> шаг, <kbd>↑ ↓</kbd> значение, <kbd>Enter</kbd> включить шаг. WAV сохраняет 8 циклов текущего звучания.</p>
+    </section>
+
+    <div class="charts">
+      <div class="voices">
+        <section class="voice voice-a" aria-labelledby="voice-a-title">
+          <div class="chart-head"><h2 id="voice-a-title"><i></i>Канал A / Импульс</h2><button class="mute" data-voice="0" aria-pressed="false" aria-label="Заглушить канал A">Звук вкл.</button><span class="hint">тяни точки ↕ высота звука</span></div>
+          <div class="plot-wrap"><canvas id="wave-a" tabindex="0" role="application" aria-label="Секвенция A. Стрелки выбирают шаг и меняют высоту, Enter включает шаг, Delete выключает."></canvas><output id="selection-a" class="point-label" hidden></output></div>
+          <div class="voice-foot"><span id="readout-a">16 шагов · неровный пульс</span><button class="shuffle" data-voice="0" aria-label="Новый рисунок канала A">Новый рисунок ↗</button></div>
+        </section>
+        <section class="voice voice-b" aria-labelledby="voice-b-title">
+          <div class="chart-head"><h2 id="voice-b-title"><i></i>Канал B / Мотив</h2><button class="mute" data-voice="1" aria-pressed="false" aria-label="Заглушить канал B">Звук вкл.</button><span class="hint">тяни уровни ↕ громкость шагов</span></div>
+          <div class="plot-wrap"><canvas id="wave-b" tabindex="0" role="application" aria-label="Секвенция B. Стрелки выбирают шаг и меняют громкость, Enter включает шаг, Delete выключает."></canvas><output id="selection-b" class="point-label" hidden></output></div>
+          <div class="voice-foot"><span id="readout-b">16 шагов · мелодический мотив</span><button class="shuffle" data-voice="1" aria-label="Новый рисунок канала B">Новый рисунок ↗</button></div>
+        </section>
+      </div>
+      <aside class="analyses" aria-label="Индикаторы звука">
+        <section class="phase"><div class="chart-head"><h2><i></i>Фаза</h2><span>стерео / геометрия</span></div><canvas id="phase" aria-label="Генеративный фазовый рисунок со стереосигналом"></canvas><span class="analysis-note">пространство сигнала</span></section>
+        <section class="spectrum"><div class="chart-head"><h2><i></i>Спектр</h2><span>20 — 20 000 Гц</span></div><canvas id="spectrum" aria-label="Спектр реального звука"></canvas><div class="spectrum-axis"><span>20</span><span>200</span><span>2k</span><span>20k Hz</span></div></section>
+      </aside>
+    </div>
+
+    <section class="controls" aria-label="Параметры звучания">
+      <label class="macro"><span>Напряжение<small>высота и резкость</small></span><div><input id="tension" type="range" min="0" max="100" value="58"><output for="tension">58%</output></div></label>
+      <label class="macro"><span>Нестабильность<small>расстройка и случайность</small></span><div><input id="instability" type="range" min="0" max="100" value="34"><output for="instability">34%</output></div></label>
+      <label class="macro"><span>Плотность<small>вероятность импульсов</small></span><div><input id="density" type="range" min="5" max="100" value="62"><output for="density">62%</output></div></label>
+      <div class="routes"><span><b class="a-ink">A</b> фильтр → дилей</span><span><b class="b-ink">B</b> перегруз → реверб</span></div>
+      <label class="pan"><span>A · панорама</span><div><span>Л</span><input id="pan-a" type="range" min="-100" max="100" value="-38" aria-label="Панорама канала A"><span>П</span></div></label>
+      <label class="pan"><span>B · панорама</span><div><span>Л</span><input id="pan-b" type="range" min="-100" max="100" value="38" aria-label="Панорама канала B"><span>П</span></div></label>
+    </section>
+
+    <footer class="footer">
+      <div class="status"><i id="status-light"></i><span id="status-text" role="status" aria-live="polite">Готов к запуску</span><span id="step-counter">00 / 16</span></div>
+      <div class="scenes" role="group" aria-label="Ритм и звуковые сцены"><button id="beat" aria-pressed="true">Бит вкл.</button><span>Сцена</span><button data-scene="background" aria-pressed="true">01 Фон</button><button data-scene="fault" aria-pressed="false">02 Сбой</button><button data-scene="limit" aria-pressed="false">03 Предел</button></div>
+      <label class="master"><span>Выход</span><input id="master" type="range" min="0" max="100" value="60" aria-label="Общая громкость"></label>
+      <button id="export" aria-label="Сохранить 8 циклов текущей музыки в WAV">Сохранить WAV ↓</button>
+    </footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
